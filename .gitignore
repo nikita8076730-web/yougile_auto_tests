@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+.venv/
+venv/
+ENV/
+
+# Allure
+allure-results/
+allure-report/
+
+# Logs
+*.log
+logs/
+
+# Binary files
+*.exe
+*.dll
+*.so
+*.dylib
+chromedriver
+geckodriver
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test outputs
+test_output/
+
+# Flake8
+.flake8
