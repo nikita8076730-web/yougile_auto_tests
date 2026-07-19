@@ -1,0 +1,13 @@
+# YouGile
+BASE_URL=https://ru.yougile.com
+API_URL=https://ru.yougile.com/api-v2
+
+# Your credentials
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+API_KEY=
+
+
+# Browser
+BROWSER=chrome
+HEADLESS=False

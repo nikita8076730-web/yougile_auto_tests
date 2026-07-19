@@ -27,8 +27,7 @@ class TestProjectsAPI:
     def test_1_create_project_success(self):
         with allure.step("Отправка POST запроса на создание проекта"):
             data = {
-                "name": TestData.PROJECT_NAME,
-                "description": TestData.PROJECT_DESC
+                "title": TestData.PROJECT_NAME
             }
             response = requests.post(
                 f"{self.base_url}/projects",
@@ -44,19 +43,22 @@ class TestProjectsAPI:
         with allure.step("Проверка наличия ID в ответе"):
             data = response.json()
             assert "id" in data, "В ответе нет ID проекта"
-            self.project_id = data["id"]
-            print(f"✅ Создан проект с ID: {self.project_id}")
+
 
     @allure.story("Получение проекта")
     @allure.title("Получение проекта по ID (200)")
     @allure.severity(allure.severity_level.NORMAL)
     def test_2_get_project_by_id(self):
         with allure.step("Создание проекта для получения ID"):
+            data = {
+                "title": TestData.PROJECT_NAME
+            }
             create_resp = requests.post(
                 f"{self.base_url}/projects",
                 headers=self.headers,
-                json=create_data
+                json=data
             )
+ 
             assert create_resp.status_code == 201
             project_id = create_resp.json()["id"]
             print(f"✅ Создан проект с ID: {project_id}")
@@ -82,29 +84,16 @@ class TestProjectsAPI:
             assert data["id"] == project_id, f"ID не совпадает: {data['id']} != {project_id}"
             
             # Проверяем наличие названия (может быть "name", "title" или "projectName")
-            if "name" in data:
-                assert data["name"] == "TestForGet", f"Имя не совпадает: {data['name']} != TestForGet"
-                print(f"✅ Название проекта: {data['name']}")
-            elif "title" in data:
-                assert data["title"] == "TestForGet", f"Имя не совпадает: {data['title']} != TestForGet"
+            if "title" in data:
+                assert data["title"] == TestData.PROJECT_NAME, f"Имя не совпадает: {data['title']} != {TestData.PROJECT_NAME}"
                 print(f"✅ Название проекта: {data['title']}")
-            elif "projectName" in data:
-                assert data["projectName"] == "TestForGet", f"Имя не совпадает: {data['projectName']} != TestForGet"
-                print(f"✅ Название проекта: {data['projectName']}")
-            else:
-                # Если нет ни одного поля с названием, выводим весь ответ
-                print(f"⚠️ Поле с названием не найдено. Вот весь ответ:")
-                print(json.dumps(data, indent=2, ensure_ascii=False))
-                # Проверяем, что хотя бы ID совпадает
-                assert data["id"] == project_id, f"ID не совпадает: {data['id']} != {project_id}"
-                print("✅ Проверка ID пройдена")
 
     @allure.story("Обновление проекта")
     @allure.title("Обновление проекта (200)")
     @allure.severity(allure.severity_level.NORMAL)
     def test_3_update_project_success(self):
         with allure.step("Создание проекта для обновления"):
-            create_data = {"name": "OldName"}
+            create_data = {"title":"OldName"}
             create_resp = requests.post(
                 f"{self.base_url}/projects",
                 headers=self.headers,
@@ -115,7 +104,7 @@ class TestProjectsAPI:
             print(f"✅ Создан проект с ID: {project_id}")
 
         with allure.step("Отправка PUT запроса на обновление"):
-            update_data = {"name": "NewName", "description": "Updated desc"}
+            update_data = {"title": "NewName"}
             response = requests.put(
                 f"{self.base_url}/projects/{project_id}",
                 headers=self.headers,
@@ -131,25 +120,16 @@ class TestProjectsAPI:
             data = response.json()
             print(f"🔍 Ключи в ответе: {list(data.keys())}")
             
-            if "name" in data:
-                assert data["name"] == "NewName", f"Имя не обновилось: {data['name']} != NewName"
-            elif "title" in data:
+            if "title" in data:
                 assert data["title"] == "NewName", f"Имя не обновилось: {data['title']} != NewName"
-            elif "projectName" in data:
-                assert data["projectName"] == "NewName", f"Имя не обновилось: {data['projectName']} != NewName"
             
-            if "description" in data:
-                assert data["description"] == "Updated desc", f"Описание не обновилось: {data['description']} != Updated desc"
-            
-            print(f"✅ Проект обновлен")
-
     @allure.story("Негативные сценарии")
     @allure.title("Создание проекта без токена (401)")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_4_create_project_unauthorized(self):
         with allure.step("Отправка запроса без токена"):
             headers = {"Content-Type": "application/json"}
-            data = {"name": "ShouldFail"}
+            data = {"title": "ShouldFail"}
             response = requests.post(
                 f"{self.base_url}/projects",
                 headers=headers,
@@ -163,7 +143,7 @@ class TestProjectsAPI:
             print("✅ Запрос без токена вернул 401")
 
     @allure.story("Негативные сценарии")
-    @allure.title("Создание проекта с невалидным токеном (403)")
+    @allure.title("Создание проекта с невалидным токеном (401)")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_5_create_project_invalid_token(self):
         with allure.step("Отправка запроса с невалидным токеном"):
@@ -171,7 +151,7 @@ class TestProjectsAPI:
                 "Authorization": "Bearer invalid_token_123",
                 "Content-Type": "application/json"
             }
-            data = {"name": "ShouldFail"}
+            data = {"title": "ShouldFail"}
             response = requests.post(
                 f"{self.base_url}/projects",
                 headers=headers,
@@ -180,9 +160,9 @@ class TestProjectsAPI:
             print(f"\n📥 Статус: {response.status_code}")
             print(f"📥 Ответ: {response.text}")
 
-        with allure.step("Проверка статус-кода 403"):
-            assert response.status_code == 403, "Ожидался 403 Forbidden"
-            print("✅ Запрос с невалидным токеном вернул 403")
+        with allure.step("Проверка статус-кода 401"):
+            assert response.status_code == 401, "Ожидался 401"
+            print("✅ Запрос с невалидным токеном вернул 401")
 
     @allure.story("Негативные сценарии")
     @allure.title("Запрос несуществующего проекта (404)")

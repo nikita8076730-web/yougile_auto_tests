@@ -5,10 +5,6 @@ import requests
 class ProjectsAPI(BaseAPI):
     def create_project(self, name: str, description: str = None, users: list = None) -> requests.Response:
         data = {"title": name}
-        if description:
-            data["description"] = description
-        if users:
-            data["users"] = users
         return self._request("POST", "/projects", json=data)
 
     def get_project(self, project_id: str) -> requests.Response:
