@@ -4,7 +4,7 @@ import requests
 
 class ProjectsAPI(BaseAPI):
     def create_project(self, name: str, description: str = None, users: list = None) -> requests.Response:
-        data = {"name": name}
+        data = {"title": name}
         if description:
             data["description"] = description
         if users:
