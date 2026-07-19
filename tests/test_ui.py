@@ -34,7 +34,7 @@ class TestUIYouGile:
             self.login_page.login(settings.ADMIN_EMAIL, settings.ADMIN_PASSWORD)
 
         with allure.step("Проверка перехода на страницу проектов"):
-            assert "projects" in self.driver.current_url.lower() or "/" in self.driver.current_url
+            assert "projects" in self.driver.current_url.lower() or "/team" in self.driver.current_url
 
     @allure.story("Создание проекта")
     @allure.title("Создание нового проекта через интерфейс")

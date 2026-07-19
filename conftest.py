@@ -32,24 +32,8 @@ def find_chromedriver():
 
 @pytest.fixture(scope="function")
 def driver():
-    # Находим драйвер
-    driver_path = find_chromedriver()
-    if not driver_path:
-        raise Exception("ChromeDriver не найден! Скачайте и поместите в C:\\chromedriver\\")
     
-    options = Options()
-    if settings.HEADLESS:
-        options.add_argument("--headless")
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--window-size=1920,1080")
-    options.add_argument("--disable-gpu")
-    options.add_argument("--disable-blink-features=AutomationControlled")
-    options.add_experimental_option("excludeSwitches", ["enable-automation"])
-    options.add_experimental_option('useAutomationExtension', False)
-
-    service = Service(executable_path=driver_path)
-    driver = webdriver.Chrome(service=service, options=options)
+    driver = webdriver.Chrome()
     
     driver.implicitly_wait(settings.IMPLICIT_WAIT)
     driver.set_page_load_timeout(settings.PAGE_LOAD_TIMEOUT)
